@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { base } from '$app/paths';
+	import { onMount } from 'svelte';
 	import Divisore from '$lib/componenti/Divisore.svelte';
 	import { matrimonio } from '$lib/matrimonio';
 
@@ -24,6 +25,74 @@
 	let trascinamento = $state(false);
 	let campoFile: HTMLInputElement | undefined = $state();
 	let prossimoId = 0;
+
+	// --- Galleria: le foto e i video caricati da tutti gli invitati ---
+
+	interface Elemento {
+		chiave: string;
+		tipo: 'image' | 'video';
+		miniatura: string;
+		completo: string;
+		autore?: string;
+		data: string;
+	}
+
+	interface RisorsaCloudinary {
+		public_id: string;
+		version: number;
+		format: string;
+		created_at?: string;
+		context?: { custom?: { autore?: string } };
+	}
+
+	const radice = `https://res.cloudinary.com/${matrimonio.cloudinaryNome}`;
+
+	let galleria = $state<Elemento[]>([]);
+	// Diventa vero solo se Cloudinary permette di leggere l'elenco: altrimenti la galleria resta nascosta
+	let galleriaDisponibile = $state(false);
+
+	function creaElemento(tipo: 'image' | 'video', risorsa: RisorsaCloudinary): Elemento {
+		const percorso = `v${risorsa.version}/${risorsa.public_id}`;
+		return {
+			chiave: `${tipo}/${risorsa.public_id}`,
+			tipo,
+			miniatura:
+				tipo === 'image'
+					? `${radice}/image/upload/c_fill,w_400,h_400,f_auto,q_auto/${percorso}.${risorsa.format}`
+					: `${radice}/video/upload/c_fill,w_400,h_400,so_0,q_auto/${percorso}.jpg`,
+			completo:
+				tipo === 'image'
+					? `${radice}/image/upload/c_limit,w_1800,h_1800,f_auto,q_auto/${percorso}.${risorsa.format}`
+					: `${radice}/video/upload/q_auto/${percorso}.mp4`,
+			autore: risorsa.context?.custom?.autore,
+			data: risorsa.created_at ?? new Date().toISOString(),
+		};
+	}
+
+	async function leggiElenco(tipo: 'image' | 'video'): Promise<Elemento[] | null> {
+		try {
+			const risposta = await fetch(`${radice}/${tipo}/list/invitati.json`);
+			// 404 = elenco leggibile ma ancora nessun file di questo tipo
+			if (risposta.status === 404) return [];
+			if (!risposta.ok) return null;
+			const dati: { resources?: RisorsaCloudinary[] } = await risposta.json();
+			return (dati.resources ?? []).map((risorsa) => creaElemento(tipo, risorsa));
+		} catch {
+			return null;
+		}
+	}
+
+	onMount(async () => {
+		if (!attivo) return;
+
+		const [foto, video] = await Promise.all([leggiElenco('image'), leggiElenco('video')]);
+		if (foto === null && video === null) return;
+
+		const gia = new Set(galleria.map((elemento) => elemento.chiave));
+		const letti = [...(foto ?? []), ...(video ?? [])].filter((elemento) => !gia.has(elemento.chiave));
+		galleria = [...galleria, ...letti].sort((a, b) => b.data.localeCompare(a.data));
+		galleriaDisponibile = true;
+	});
 
 	const completati = $derived(caricamenti.filter((c) => c.stato === 'fatto').length);
 	const falliti = $derived(caricamenti.filter((c) => c.stato === 'errore').length);
@@ -83,7 +152,11 @@
 			};
 
 			richiesta.onload = () => {
-				let risposta: { secure_url?: string; resource_type?: string; error?: { message?: string } } = {};
+				let risposta: Partial<RisorsaCloudinary> & {
+					secure_url?: string;
+					resource_type?: string;
+					error?: { message?: string };
+				} = {};
 				try {
 					risposta = JSON.parse(richiesta.responseText);
 				} catch {
@@ -98,6 +171,18 @@
 							'/upload/',
 							'/upload/c_fill,w_200,h_200,f_auto,q_auto/'
 						);
+					}
+
+					// La foto appena caricata compare subito in cima alla galleria
+					const tipo = risposta.resource_type;
+					if (
+						(tipo === 'image' || tipo === 'video') &&
+						risposta.public_id &&
+						risposta.version &&
+						risposta.format
+					) {
+						const nuovo = creaElemento(tipo, risposta as RisorsaCloudinary);
+						galleria = [nuovo, ...galleria.filter((elemento) => elemento.chiave !== nuovo.chiave)];
 					}
 				} else {
 					caricamento.stato = 'errore';
@@ -267,8 +352,60 @@
 					<p class="text-lg text-avorio/85">Dal giorno del matrimonio potrete caricare qui le vostre foto.</p>
 				</div>
 			{/if}
+		</div>
 
-			<div class="mt-8 text-center">
+		<!-- Galleria -->
+		{#if galleriaDisponibile || galleria.length > 0}
+			<section class="mx-auto mt-16 max-w-5xl">
+				<h2 class="titolo-sezione mb-8 text-center">La Galleria</h2>
+
+				{#if galleria.length === 0}
+					<p class="text-center text-avorio/70">Ancora nessuna foto: la prima potrebbe essere la vostra!</p>
+				{:else}
+					<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
+						{#each galleria as elemento (elemento.chiave)}
+							<li>
+								<a
+									href={elemento.completo}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="group relative block aspect-square overflow-hidden rounded-sm border border-oro/30 bg-verde-chiaro"
+								>
+									<img
+										src={elemento.miniatura}
+										alt={elemento.autore
+											? `${elemento.tipo === 'video' ? 'Video' : 'Foto'} di ${elemento.autore}`
+											: elemento.tipo === 'video'
+												? 'Video di un invitato'
+												: 'Foto di un invitato'}
+										loading="lazy"
+										class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+									/>
+									{#if elemento.tipo === 'video'}
+										<span
+											class="absolute left-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-verde-scuro/80 text-oro"
+											aria-hidden="true"
+										>
+											▶
+										</span>
+									{/if}
+									{#if elemento.autore}
+										<span
+											class="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-verde-scuro/90 to-transparent px-2 pb-1.5 pt-6 text-xs text-avorio"
+										>
+											{elemento.autore}
+										</span>
+									{/if}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</section>
+		{/if}
+
+		<div class="mx-auto max-w-2xl">
+			<div class="mt-10 text-center">
 				<a href="{base}/" class="text-oro underline underline-offset-4 hover:text-oro-chiaro">
 					← Torna all'inizio
 				</a>
