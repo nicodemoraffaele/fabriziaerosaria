@@ -94,6 +94,73 @@
 		galleriaDisponibile = true;
 	});
 
+	// --- Visualizzatore: la foto o il video si aprono dentro la pagina ---
+
+	let aperto = $state<number | null>(null);
+	const inVista = $derived(aperto === null ? undefined : galleria[aperto]);
+	let pulsanteChiudi: HTMLButtonElement | undefined = $state();
+	let ultimoFuoco: HTMLElement | null = null;
+
+	function apri(indice: number) {
+		ultimoFuoco = document.activeElement as HTMLElement | null;
+		aperto = indice;
+	}
+
+	function chiudi() {
+		aperto = null;
+		ultimoFuoco?.focus();
+	}
+
+	function sposta(passo: number) {
+		if (aperto === null || galleria.length < 2) return;
+		aperto = (aperto + passo + galleria.length) % galleria.length;
+	}
+
+	function tasto(evento: KeyboardEvent) {
+		if (aperto === null) return;
+		if (evento.key === 'Escape') chiudi();
+		if (evento.key === 'ArrowLeft') sposta(-1);
+		if (evento.key === 'ArrowRight') sposta(1);
+	}
+
+	// Sposta il visualizzatore in fondo al <body>, così sta sopra a menu e piè di pagina
+	function inPrimoPiano(nodo: HTMLElement) {
+		document.body.appendChild(nodo);
+		return {
+			destroy() {
+				nodo.remove();
+			},
+		};
+	}
+
+	// Su telefono si passa da una foto all'altra scorrendo con il dito
+	function scorrimento(nodo: HTMLElement) {
+		let inizio = 0;
+		const tocco = (evento: TouchEvent) => (inizio = evento.touches[0].clientX);
+		const rilascio = (evento: TouchEvent) => {
+			const spostamento = evento.changedTouches[0].clientX - inizio;
+			if (Math.abs(spostamento) > 60) sposta(spostamento > 0 ? -1 : 1);
+		};
+		nodo.addEventListener('touchstart', tocco, { passive: true });
+		nodo.addEventListener('touchend', rilascio, { passive: true });
+		return {
+			destroy() {
+				nodo.removeEventListener('touchstart', tocco);
+				nodo.removeEventListener('touchend', rilascio);
+			},
+		};
+	}
+
+	// Con il visualizzatore aperto la pagina sotto non deve scorrere
+	$effect(() => {
+		if (aperto === null) return;
+		document.documentElement.style.overflow = 'hidden';
+		pulsanteChiudi?.focus();
+		return () => {
+			document.documentElement.style.overflow = '';
+		};
+	});
+
 	const completati = $derived(caricamenti.filter((c) => c.stato === 'fatto').length);
 	const falliti = $derived(caricamenti.filter((c) => c.stato === 'errore').length);
 
@@ -216,6 +283,8 @@
 		aggiungi(evento.dataTransfer?.files);
 	}
 </script>
+
+<svelte:window onkeydown={tasto} />
 
 <svelte:head>
 	<title>Foto - {matrimonio.nomi}</title>
@@ -363,13 +432,12 @@
 					<p class="text-center text-avorio/70">Ancora nessuna foto: la prima potrebbe essere la vostra!</p>
 				{:else}
 					<ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
-						{#each galleria as elemento (elemento.chiave)}
+						{#each galleria as elemento, indice (elemento.chiave)}
 							<li>
-								<a
-									href={elemento.completo}
-									target="_blank"
-									rel="noopener noreferrer"
-									class="group relative block aspect-square overflow-hidden rounded-sm border border-oro/30 bg-verde-chiaro"
+								<button
+									type="button"
+									onclick={() => apri(indice)}
+									class="group relative block aspect-square w-full overflow-hidden rounded-sm border border-oro/30 bg-verde-chiaro"
 								>
 									<img
 										src={elemento.miniatura}
@@ -396,7 +464,7 @@
 											{elemento.autore}
 										</span>
 									{/if}
-								</a>
+								</button>
 							</li>
 						{/each}
 					</ul>
@@ -413,3 +481,87 @@
 		</div>
 	</div>
 </div>
+
+{#if inVista}
+	<div
+		class="fixed inset-0 z-[100] flex flex-col bg-verde-scuro/95 backdrop-blur-sm"
+		role="dialog"
+		aria-modal="true"
+		aria-label="Visualizzatore di foto e video"
+		tabindex="-1"
+		data-lenis-prevent
+		use:inPrimoPiano
+		use:scorrimento
+	>
+		<!-- Toccando lo sfondo il visualizzatore si chiude -->
+		<button
+			type="button"
+			class="absolute inset-0 cursor-default"
+			aria-label="Chiudi il visualizzatore"
+			tabindex="-1"
+			onclick={chiudi}
+		></button>
+
+		<div class="pointer-events-none relative flex items-center justify-between px-4 py-3">
+			<p class="text-sm text-avorio/80">
+				{(aperto ?? 0) + 1} di {galleria.length}{inVista.autore ? ` · ${inVista.autore}` : ''}
+			</p>
+			<button
+				bind:this={pulsanteChiudi}
+				type="button"
+				class="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-oro/50 text-oro hover:bg-oro/15"
+				aria-label="Chiudi"
+				onclick={chiudi}
+			>
+				<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+				</svg>
+			</button>
+		</div>
+
+		<div class="pointer-events-none relative flex min-h-0 flex-grow items-center justify-center px-2 pb-4 md:px-16">
+			{#key inVista.chiave}
+				{#if inVista.tipo === 'video'}
+					<!-- svelte-ignore a11y_media_has_caption -->
+					<video
+						src={inVista.completo}
+						poster={inVista.miniatura}
+						controls
+						autoplay
+						playsinline
+						class="pointer-events-auto max-h-full max-w-full border border-oro/40"
+					></video>
+				{:else}
+					<img
+						src={inVista.completo}
+						alt={inVista.autore ? `Foto di ${inVista.autore}` : 'Foto di un invitato'}
+						class="pointer-events-auto max-h-full max-w-full border border-oro/40 object-contain"
+					/>
+				{/if}
+			{/key}
+
+			{#if galleria.length > 1}
+				<button
+					type="button"
+					class="pointer-events-auto absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-oro/50 bg-verde-scuro/70 text-oro hover:bg-oro/15 md:left-4"
+					aria-label="Precedente"
+					onclick={() => sposta(-1)}
+				>
+					<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+					</svg>
+				</button>
+				<button
+					type="button"
+					class="pointer-events-auto absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-oro/50 bg-verde-scuro/70 text-oro hover:bg-oro/15 md:right-4"
+					aria-label="Successiva"
+					onclick={() => sposta(1)}
+				>
+					<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+					</svg>
+				</button>
+			{/if}
+		</div>
+	</div>
+{/if}
