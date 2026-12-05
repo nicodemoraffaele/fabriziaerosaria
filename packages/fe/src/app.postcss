@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+	-webkit-tap-highlight-color: transparent;
+}
+
+body {
+	@apply bg-verde-scuro font-serif text-avorio antialiased;
+	background-image:
+		radial-gradient(ellipse 90% 60% at 50% 0%, #1d3a2b 0%, transparent 70%),
+		radial-gradient(ellipse 70% 50% at 50% 100%, #16301f 0%, transparent 70%),
+		linear-gradient(#0f2018, #0a1710);
+	background-attachment: fixed;
+}
+
+::selection {
+	background: #d8b66a;
+	color: #0a1710;
+}
+
+a:focus-visible,
+button:focus-visible {
+	outline: 2px solid #f0dca4;
+	outline-offset: 3px;
+}
+
+@layer components {
+	/* Riquadro dorato a doppio filo, come la cornice dell'invito */
+	.cornice {
+		@apply relative border border-oro/60;
+	}
+	.cornice::before {
+		content: '';
+		@apply pointer-events-none absolute border border-oro/25;
+		inset: 7px;
+	}
+
+	.scheda {
+		@apply rounded-sm border border-oro/30 bg-verde-chiaro/60 shadow-lg shadow-black/30 backdrop-blur-sm;
+	}
+
+	.bottone-oro {
+		@apply inline-block rounded-sm bg-oro px-8 py-3 font-semibold tracking-wide text-verde-scuro shadow-md shadow-black/30 transition-colors hover:bg-oro-chiaro;
+	}
+
+	.bottone-filo {
+		@apply inline-block rounded-sm border border-oro/70 px-8 py-3 font-semibold tracking-wide text-oro-chiaro transition-colors hover:bg-oro/15;
+	}
+
+	.titolo-pagina {
+		@apply font-nomi text-6xl leading-tight text-oro md:text-7xl;
+	}
+
+	.titolo-sezione {
+		@apply text-2xl uppercase tracking-[0.2em] text-oro md:text-3xl;
+	}
+}
