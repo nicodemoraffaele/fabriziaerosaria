@@ -19,6 +19,7 @@ const config = {
 		paths: {
 			// Su GitHub Pages il sito vive in una sottocartella (/nome-del-repo):
 			// il flusso di pubblicazione la passa in BASE_PATH. Con un dominio proprio resta vuota.
+			// @ts-expect-error - `process` esiste in Node, mancano solo le definizioni di tipo
 			base: process.env.BASE_PATH ?? '',
 		},
 		alias: {
