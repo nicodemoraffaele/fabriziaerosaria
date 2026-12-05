@@ -32,6 +32,13 @@ export const matrimonio = {
 		mappa: 'Lido Tibidabo, Via Miliscola 57, 80070 Monte di Procida NA',
 	},
 
+	// Regalo: se l'IBAN è vuoto, la sezione "Regalo" non viene mostrata.
+	// DA SOSTITUIRE: questi sono dati di esempio (IBAN volutamente non valido)
+	regalo: {
+		intestatario: 'Fabrizia e Rosaria (esempio)',
+		iban: 'IT00X0000000000000000000000',
+	},
+
 	// Tally: l'identificativo del modulo è l'ultima parte del link (tally.so/r/XXXXXX → 'XXXXXX')
 	tallyModuloId: 'OQ5Wb8',
 

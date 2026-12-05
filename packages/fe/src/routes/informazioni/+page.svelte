@@ -3,6 +3,33 @@
 	import Divisore from '$lib/componenti/Divisore.svelte';
 	import { linkMappa, matrimonio } from '$lib/matrimonio';
 
+	// IBAN mostrato a gruppi di quattro caratteri, copiato senza spazi
+	const iban = matrimonio.regalo.iban.replace(/\s+/g, '').toUpperCase();
+	const ibanLeggibile = iban.replace(/(.{4})/g, '$1 ').trim();
+
+	let copiato = $state(false);
+	let nonCopiato = $state(false);
+	let attesa: ReturnType<typeof setTimeout>;
+
+	async function copiaIban() {
+		copiato = false;
+		nonCopiato = false;
+
+		try {
+			await navigator.clipboard.writeText(iban);
+			copiato = true;
+		} catch {
+			// Negli appunti non si può scrivere (browser vecchio o permesso negato)
+			nonCopiato = true;
+		}
+
+		clearTimeout(attesa);
+		attesa = setTimeout(() => {
+			copiato = false;
+			nonCopiato = false;
+		}, 3000);
+	}
+
 	const luoghi = [
 		{ titolo: 'Cerimonia', ...matrimonio.cerimonia },
 		{ titolo: 'Ricevimento', ...matrimonio.ricevimento },
@@ -61,6 +88,36 @@
 					{/each}
 				</div>
 			</section>
+
+			<!-- Regalo -->
+			{#if iban}
+				<section class="scheda p-8 text-center md:p-10">
+					<h2 class="titolo-sezione mb-6">Regalo</h2>
+					<p class="mx-auto mb-8 max-w-xl text-lg leading-relaxed text-avorio/85">
+						La vostra presenza è il regalo più bello. Se desiderate farci un pensiero, potete contribuire ai
+						nostri progetti insieme.
+					</p>
+
+					{#if matrimonio.regalo.intestatario}
+						<p class="text-sm uppercase tracking-widest text-oro">Intestato a</p>
+						<p class="mb-6 mt-1 text-xl text-oro-chiaro">{matrimonio.regalo.intestatario}</p>
+					{/if}
+
+					<p class="text-sm uppercase tracking-widest text-oro">IBAN</p>
+					<p class="mt-1 break-words text-lg tabular-nums tracking-wide text-avorio md:text-xl">
+						{ibanLeggibile}
+					</p>
+
+					<button type="button" class="bottone-oro mt-6" onclick={copiaIban}>
+						{copiato ? 'IBAN copiato!' : 'Copia IBAN'}
+					</button>
+					<p class="mt-3 min-h-[1.25rem] text-sm text-avorio/70" aria-live="polite">
+						{#if nonCopiato}
+							Copia non riuscita: tieni premuto sull'IBAN per selezionarlo.
+						{/if}
+					</p>
+				</section>
+			{/if}
 
 			<!-- Conferma -->
 			<section class="cornice p-10 text-center">
