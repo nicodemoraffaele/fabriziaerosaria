@@ -24,6 +24,7 @@
 		{ href: '/la-nostra-storia', etichetta: 'La Nostra Storia' },
 		{ href: '/informazioni', etichetta: 'Informazioni' },
 		{ href: '/conferma', etichetta: 'Conferma Presenza' },
+		{ href: '/foto', etichetta: 'Foto' },
 	];
 
 	function attiva(href: string): boolean {

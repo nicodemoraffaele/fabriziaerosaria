@@ -1,0 +1,278 @@
+<script lang="ts">
+	import { base } from '$app/paths';
+	import Divisore from '$lib/componenti/Divisore.svelte';
+	import { matrimonio } from '$lib/matrimonio';
+
+	type Stato = 'attesa' | 'invio' | 'fatto' | 'errore';
+
+	interface Caricamento {
+		id: number;
+		nome: string;
+		stato: Stato;
+		avanzamento: number;
+		anteprima?: string;
+		errore?: string;
+		file: File;
+	}
+
+	const attivo = Boolean(matrimonio.cloudinaryNome && matrimonio.cloudinaryPreset);
+	const indirizzo = `https://api.cloudinary.com/v1_1/${matrimonio.cloudinaryNome}/auto/upload`;
+
+	let autore = $state('');
+	let caricamenti = $state<Caricamento[]>([]);
+	let inCorso = $state(false);
+	let trascinamento = $state(false);
+	let campoFile: HTMLInputElement | undefined = $state();
+	let prossimoId = 0;
+
+	const completati = $derived(caricamenti.filter((c) => c.stato === 'fatto').length);
+	const falliti = $derived(caricamenti.filter((c) => c.stato === 'errore').length);
+
+	function aggiungi(elenco: FileList | null | undefined) {
+		if (!elenco) return;
+
+		for (const file of Array.from(elenco)) {
+			const accettato = file.type.startsWith('image/') || file.type.startsWith('video/');
+			caricamenti.push({
+				id: prossimoId++,
+				nome: file.name,
+				stato: accettato ? 'attesa' : 'errore',
+				avanzamento: 0,
+				errore: accettato ? undefined : 'Si possono caricare solo foto e video.',
+				file,
+			});
+		}
+
+		if (campoFile) campoFile.value = '';
+		void avvia();
+	}
+
+	// Carica un file alla volta, così anche con una connessione lenta non si blocca tutto
+	async function avvia() {
+		if (inCorso) return;
+		inCorso = true;
+
+		let prossimo: Caricamento | undefined;
+		while ((prossimo = caricamenti.find((c) => c.stato === 'attesa'))) {
+			await invia(prossimo);
+		}
+
+		inCorso = false;
+	}
+
+	function invia(caricamento: Caricamento): Promise<void> {
+		return new Promise((fine) => {
+			caricamento.stato = 'invio';
+
+			const dati = new FormData();
+			dati.append('file', caricamento.file);
+			dati.append('upload_preset', matrimonio.cloudinaryPreset);
+			dati.append('folder', matrimonio.cloudinaryCartella);
+			dati.append('tags', 'invitati');
+
+			const nomeAutore = autore.trim().replace(/[|=]/g, ' ');
+			if (nomeAutore) dati.append('context', `autore=${nomeAutore}`);
+
+			const richiesta = new XMLHttpRequest();
+			richiesta.open('POST', indirizzo);
+
+			richiesta.upload.onprogress = (evento) => {
+				if (evento.lengthComputable) {
+					caricamento.avanzamento = Math.round((evento.loaded / evento.total) * 100);
+				}
+			};
+
+			richiesta.onload = () => {
+				let risposta: { secure_url?: string; resource_type?: string; error?: { message?: string } } = {};
+				try {
+					risposta = JSON.parse(richiesta.responseText);
+				} catch {
+					// risposta non leggibile: trattata come errore qui sotto
+				}
+
+				if (richiesta.status >= 200 && richiesta.status < 300 && risposta.secure_url) {
+					caricamento.stato = 'fatto';
+					caricamento.avanzamento = 100;
+					if (risposta.resource_type === 'image') {
+						caricamento.anteprima = risposta.secure_url.replace(
+							'/upload/',
+							'/upload/c_fill,w_200,h_200,f_auto,q_auto/'
+						);
+					}
+				} else {
+					caricamento.stato = 'errore';
+					caricamento.errore = /too large|file size/i.test(risposta.error?.message ?? '')
+						? 'Il file è troppo grande.'
+						: 'Caricamento non riuscito.';
+				}
+				fine();
+			};
+
+			richiesta.onerror = () => {
+				caricamento.stato = 'errore';
+				caricamento.errore = 'Connessione interrotta.';
+				fine();
+			};
+
+			richiesta.send(dati);
+		});
+	}
+
+	function riprova(caricamento: Caricamento) {
+		caricamento.stato = 'attesa';
+		caricamento.avanzamento = 0;
+		caricamento.errore = undefined;
+		void avvia();
+	}
+
+	function rilascia(evento: DragEvent) {
+		evento.preventDefault();
+		trascinamento = false;
+		aggiungi(evento.dataTransfer?.files);
+	}
+</script>
+
+<svelte:head>
+	<title>Foto - {matrimonio.nomi}</title>
+</svelte:head>
+
+<div class="min-h-screen">
+	<div class="container mx-auto px-4 py-sezione">
+		<header class="mb-12 text-center">
+			<h1 class="titolo-pagina mb-6">Le Vostre Foto</h1>
+			<p class="mx-auto max-w-2xl text-lg text-avorio/85">
+				Aiutateci a ricordare ogni momento: caricate qui le foto e i video che scatterete durante la giornata.
+			</p>
+			<Divisore class="mt-8" />
+		</header>
+
+		<div class="mx-auto max-w-2xl">
+			{#if attivo}
+				<div class="scheda p-6 md:p-10">
+					<label class="block">
+						<span class="text-sm uppercase tracking-widest text-oro">Il tuo nome (facoltativo)</span>
+						<input
+							type="text"
+							bind:value={autore}
+							maxlength="60"
+							autocomplete="name"
+							class="mt-2 w-full rounded-sm border border-oro/40 bg-verde-scuro/60 px-4 py-3 text-avorio placeholder:text-avorio/40 focus:border-oro focus:outline-none"
+							placeholder="Così sapremo chi ringraziare"
+						/>
+					</label>
+
+					<!-- Area di scelta: tocco per aprire la galleria, oppure trascinamento da computer -->
+					<label
+						class="mt-6 flex cursor-pointer flex-col items-center justify-center rounded-sm border border-dashed px-6 py-12 text-center transition-colors {trascinamento
+							? 'border-oro bg-oro/15'
+							: 'border-oro/50 hover:bg-oro/10'}"
+						ondragover={(evento) => {
+							evento.preventDefault();
+							trascinamento = true;
+						}}
+						ondragleave={() => (trascinamento = false)}
+						ondrop={rilascia}
+					>
+						<svg
+							class="mb-4 h-10 w-10 text-oro"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+						>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="1.5"
+								d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"
+							/>
+						</svg>
+						<span class="text-lg text-oro-chiaro">Scegli foto e video</span>
+						<span class="mt-1 text-sm text-avorio/70">Puoi selezionarne più di uno alla volta</span>
+						<input
+							bind:this={campoFile}
+							type="file"
+							accept="image/*,video/*"
+							multiple
+							class="sr-only"
+							onchange={(evento) => aggiungi(evento.currentTarget.files)}
+						/>
+					</label>
+
+					{#if caricamenti.length > 0}
+						<p class="mt-8 text-center text-avorio/85" aria-live="polite">
+							{#if inCorso}
+								Caricamento in corso: {completati} di {caricamenti.length}
+							{:else if falliti > 0}
+								{completati} caricati, {falliti} non riusciti
+							{:else}
+								Grazie! {completati === 1 ? 'File caricato' : `${completati} file caricati`}.
+							{/if}
+						</p>
+
+						<ul class="mt-4 space-y-3">
+							{#each caricamenti as caricamento (caricamento.id)}
+								<li
+									class="flex items-center gap-4 rounded-sm border border-oro/20 bg-verde-scuro/50 p-3"
+								>
+									<div
+										class="flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-sm bg-verde-chiaro text-oro"
+									>
+										{#if caricamento.anteprima}
+											<img
+												src={caricamento.anteprima}
+												alt=""
+												class="h-full w-full object-cover"
+											/>
+										{:else if caricamento.stato === 'fatto'}
+											✓
+										{:else if caricamento.stato === 'errore'}
+											<span class="text-bacca">!</span>
+										{:else}
+											…
+										{/if}
+									</div>
+
+									<div class="min-w-0 flex-grow">
+										<p class="truncate text-sm">{caricamento.nome}</p>
+										{#if caricamento.stato === 'errore'}
+											<p class="text-sm text-[#F08A8F]">{caricamento.errore}</p>
+										{:else if caricamento.stato === 'fatto'}
+											<p class="text-sm text-oro">Caricato</p>
+										{:else}
+											<div class="mt-2 h-1 overflow-hidden rounded-full bg-avorio/15">
+												<div
+													class="h-full bg-oro transition-all"
+													style="width: {caricamento.avanzamento}%"
+												></div>
+											</div>
+										{/if}
+									</div>
+
+									{#if caricamento.stato === 'errore' && (caricamento.file.type.startsWith('image/') || caricamento.file.type.startsWith('video/'))}
+										<button
+											class="flex-shrink-0 text-sm text-oro underline underline-offset-4 hover:text-oro-chiaro"
+											onclick={() => riprova(caricamento)}
+										>
+											Riprova
+										</button>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</div>
+			{:else}
+				<div class="scheda p-8 py-16 text-center">
+					<p class="text-lg text-avorio/85">Dal giorno del matrimonio potrete caricare qui le vostre foto.</p>
+				</div>
+			{/if}
+
+			<div class="mt-8 text-center">
+				<a href="{base}/" class="text-oro underline underline-offset-4 hover:text-oro-chiaro">
+					← Torna all'inizio
+				</a>
+			</div>
+		</div>
+	</div>
+</div>

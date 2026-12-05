@@ -35,8 +35,15 @@ export const matrimonio = {
 	// Tally: l'identificativo del modulo è l'ultima parte del link (tally.so/r/XXXXXX → 'XXXXXX')
 	tallyModuloId: 'OQ5Wb8',
 
-	// Cloudinary: il "cloud name" dell'account, serve per le foto della storia
+	// Cloudinary: il "cloud name" dell'account
 	cloudinaryNome: 'vlv5tp1i',
+
+	// Cloudinary: nome dell'"upload preset" di tipo "Unsigned", serve agli invitati per caricare le foto.
+	// Se è vuoto, la pagina "Foto" mostra solo un avviso.
+	cloudinaryPreset: 'fabriziaerosaria',
+
+	// Prefisso dato ai file degli invitati (la cartella mostrata su Cloudinary è quella scelta nel preset)
+	cloudinaryCartella: 'foto-invitati',
 };
 
 export function linkMappa(indirizzo: string): string {
