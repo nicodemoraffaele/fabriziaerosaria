@@ -5,7 +5,7 @@
 	import { matrimonio } from '$lib/matrimonio';
 
 	const indirizzoModulo = matrimonio.tallyModuloId
-		? `https://tally.so/embed/${matrimonio.tallyModuloId}?hideTitle=1&dynamicHeight=1`
+		? `https://tally.so/embed/${matrimonio.tallyModuloId}?hideTitle=1&dynamicHeight=1&transparentBackground=1&alignLeft=1`
 		: '';
 
 	// Carica lo script di Tally, che adatta l'altezza del modulo al contenuto.
@@ -56,8 +56,8 @@
 
 		<div class="mx-auto max-w-3xl">
 			{#if indirizzoModulo}
-				<!-- Il modulo sta su fondo avorio, così resta leggibile con i colori standard di Tally -->
-				<div class="rounded-sm border border-oro/60 bg-avorio p-4 shadow-lg shadow-black/30 md:p-8">
+				<!-- Sfondo trasparente: il modulo usa i colori impostati su Tally (testo avorio, pulsante oro) -->
+				<div class="scheda p-4 md:p-8">
 					<iframe
 						data-tally-src={indirizzoModulo}
 						loading="lazy"
