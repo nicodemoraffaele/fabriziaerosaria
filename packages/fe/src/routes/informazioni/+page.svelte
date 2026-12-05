@@ -25,7 +25,7 @@
 
 		<div class="mx-auto max-w-4xl space-y-10">
 			<!-- Quando -->
-			<section class="scheda p-8 md:p-10">
+			<section class="scheda p-8 text-center md:p-10">
 				<h2 class="titolo-sezione mb-6">Quando</h2>
 				<p class="mb-5 text-2xl text-oro-chiaro">{matrimonio.giornoTesto}</p>
 				<div class="space-y-2 text-lg text-avorio/85">
@@ -35,7 +35,7 @@
 			</section>
 
 			<!-- Dove -->
-			<section class="scheda p-8 md:p-10">
+			<section class="scheda p-8 text-center md:p-10">
 				<h2 class="titolo-sezione mb-6">Dove</h2>
 				<div class="grid gap-10 md:grid-cols-2">
 					{#each luoghi as luogo}
@@ -62,17 +62,13 @@
 				</div>
 			</section>
 
-			<!-- Abbigliamento -->
-			<section class="scheda p-8 md:p-10">
-				<h2 class="titolo-sezione mb-6">Abbigliamento</h2>
-				<p class="text-lg text-avorio/85">Elegante</p>
-			</section>
-
 			<!-- Conferma -->
 			<section class="cornice p-10 text-center">
 				<h2 class="mb-4 font-nomi text-5xl text-oro">Conferma la tua presenza</h2>
 				<p class="mb-8 text-avorio/85">
-					Ti chiediamo di confermare entro il <strong class="text-oro-chiaro">{matrimonio.scadenzaConferma}</strong>
+					Ti chiediamo di confermare entro il <strong class="text-oro-chiaro"
+						>{matrimonio.scadenzaConferma}</strong
+					>
 				</p>
 				<a href="{base}/conferma" class="bottone-oro">Conferma Presenza</a>
 			</section>

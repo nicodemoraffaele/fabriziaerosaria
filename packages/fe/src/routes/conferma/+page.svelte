@@ -46,9 +46,7 @@
 	<div class="container mx-auto px-4 py-sezione">
 		<header class="mb-12 text-center">
 			<h1 class="titolo-pagina mb-6">Conferma Presenza</h1>
-			<p class="mx-auto mb-4 max-w-2xl text-lg text-avorio/85">
-				Ci farebbe davvero piacere averti con noi!
-			</p>
+			<p class="mx-auto mb-4 max-w-2xl text-lg text-avorio/85">Ci farebbe davvero piacere averti con noi!</p>
 			<p class="text-sm text-avorio/70">
 				Ti chiediamo di confermare la tua presenza entro il
 				<strong class="text-oro-chiaro">{matrimonio.scadenzaConferma}</strong>

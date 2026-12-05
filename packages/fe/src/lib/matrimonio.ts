@@ -15,8 +15,8 @@ export const matrimonio = {
 	giornoTesto: 'Mercoledì 30 Dicembre 2026',
 	luogoTesto: 'Bacoli, Napoli',
 
-	// DA CONFERMARE: termine entro cui confermare la presenza
-	scadenzaConferma: '15 Dicembre 2026',
+	// Termine entro cui confermare la presenza
+	scadenzaConferma: '23 Dicembre 2026',
 
 	cerimonia: {
 		ora: '11:00',

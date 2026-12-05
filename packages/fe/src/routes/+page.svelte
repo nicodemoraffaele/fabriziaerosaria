@@ -59,7 +59,7 @@
 		<!-- Nomi -->
 		<h1 class="animate-comparsa font-nomi text-7xl leading-[1.05] text-oro md:text-9xl">
 			{primoNome}
-			<span class="block text-5xl md:text-7xl">&amp;</span>
+			<span class="my-1 block font-serif text-4xl italic md:my-2 md:text-6xl">&amp;</span>
 			{secondoNome}
 		</h1>
 
@@ -101,32 +101,51 @@
 	</div>
 </section>
 
-<!-- Il luogo -->
+<!-- Le spose e il luogo -->
 <section class="border-t border-oro/20 bg-verde-scuro/60 py-sezione">
-	<div class="container mx-auto px-4 text-center">
-		<h2 class="titolo-pagina mb-6">{matrimonio.luogoTesto}</h2>
-		<p class="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-avorio/85">
-			Ci sposeremo nella {matrimonio.cerimonia.nome} del Comune di Bacoli e la sera festeggeremo
-			insieme al {matrimonio.ricevimento.nome}, sul mare dei Campi Flegrei.
-		</p>
-
-		<div class="mx-auto grid max-w-3xl gap-6 md:grid-cols-2">
-			<div class="scheda p-8">
-				<p class="text-sm uppercase tracking-widest text-oro">Cerimonia</p>
-				<p class="mt-3 text-3xl text-oro-chiaro">Ore {matrimonio.cerimonia.ora}</p>
-				<p class="mt-2">{matrimonio.cerimonia.nome}</p>
-				<p class="text-sm text-avorio/70">Comune di Bacoli</p>
+	<div class="container mx-auto px-4">
+		<div class="mx-auto grid max-w-5xl items-center gap-12 md:grid-cols-2 md:gap-16">
+			<!-- Foto in cornice dorata -->
+			<div class="cornice mx-auto w-full max-w-sm p-[7px]">
+				<img
+					src="{base}/immagini/spose.jpg"
+					alt="{matrimonio.nomi} sorridenti sotto un arco di luci"
+					width="900"
+					height="1200"
+					loading="lazy"
+					class="block h-auto w-full"
+				/>
 			</div>
-			<div class="scheda p-8">
-				<p class="text-sm uppercase tracking-widest text-oro">Ricevimento</p>
-				<p class="mt-3 text-3xl text-oro-chiaro">Ore {matrimonio.ricevimento.ora}</p>
-				<p class="mt-2">{matrimonio.ricevimento.nome}</p>
-				<p class="text-sm text-avorio/70">Monte di Procida</p>
+
+			<div class="text-center">
+				<h2 class="titolo-pagina mb-6">{matrimonio.luogoTesto}</h2>
+				<p class="mx-auto mb-10 max-w-md text-lg leading-relaxed text-avorio/85">
+					Ci sposeremo nella {matrimonio.cerimonia.nome} del Comune di Bacoli e la sera festeggeremo insieme al
+					{matrimonio.ricevimento.nome}, sul mare dei Campi Flegrei.
+				</p>
+
+				<div class="grid gap-6 sm:grid-cols-2">
+					<div class="scheda p-6">
+						<p class="text-sm uppercase tracking-widest text-oro">Cerimonia</p>
+						<p class="mt-3 text-3xl text-oro-chiaro">Ore {matrimonio.cerimonia.ora}</p>
+						<p class="mt-2">{matrimonio.cerimonia.nome}</p>
+						<p class="text-sm text-avorio/70">Comune di Bacoli</p>
+					</div>
+					<div class="scheda p-6">
+						<p class="text-sm uppercase tracking-widest text-oro">Ricevimento</p>
+						<p class="mt-3 text-3xl text-oro-chiaro">Ore {matrimonio.ricevimento.ora}</p>
+						<p class="mt-2">{matrimonio.ricevimento.nome}</p>
+						<p class="text-sm text-avorio/70">Monte di Procida</p>
+					</div>
+				</div>
+
+				<a
+					href="{base}/informazioni"
+					class="mt-10 inline-block text-oro underline underline-offset-4 hover:text-oro-chiaro"
+				>
+					Scopri di più →
+				</a>
 			</div>
 		</div>
-
-		<a href="{base}/informazioni" class="mt-10 inline-block text-oro underline underline-offset-4 hover:text-oro-chiaro">
-			Scopri di più →
-		</a>
 	</div>
 </section>

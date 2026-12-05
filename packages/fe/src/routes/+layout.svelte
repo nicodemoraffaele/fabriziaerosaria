@@ -15,6 +15,8 @@
 
 	setLocale(data.locale);
 
+	const [primaIniziale, secondaIniziale] = matrimonio.iniziali.split(' & ');
+
 	let menuAperto = $state(false);
 
 	const voci = [
@@ -73,7 +75,7 @@
 		<div class="flex h-16 items-center justify-between">
 			<!-- Iniziali -->
 			<a href="{base}/" class="font-nomi text-4xl text-oro transition-colors hover:text-oro-chiaro">
-				{matrimonio.iniziali}
+				{primaIniziale}<span class="mx-[0.45em] font-serif text-[0.55em] italic">&amp;</span>{secondaIniziale}
 			</a>
 
 			<!-- Menu per schermi grandi -->
@@ -148,7 +150,9 @@
 <!-- Piè di pagina -->
 <footer class="relative z-10 border-t border-oro/25 bg-verde-scuro/80 py-12">
 	<div class="container mx-auto px-4 text-center">
-		<p class="mb-4 font-nomi text-5xl text-oro">{matrimonio.iniziali}</p>
+		<p class="mb-4 font-nomi text-5xl text-oro">
+			{primaIniziale}<span class="mx-[0.45em] font-serif text-[0.55em] italic">&amp;</span>{secondaIniziale}
+		</p>
 		<Divisore class="mb-4" />
 		<p class="text-sm tracking-wide text-avorio/70">
 			{matrimonio.dataTesto} • {matrimonio.luogoTesto}
