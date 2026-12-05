@@ -1,4 +1,4 @@
-import adapter from '@sveltejs/adapter-auto';
+import adapter from '@sveltejs/adapter-static';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { sveltePreprocess } from 'svelte-preprocess';
 
@@ -14,7 +14,13 @@ const config = {
 	],
 
 	kit: {
-		adapter: adapter(),
+		// Sito statico per GitHub Pages
+		adapter: adapter({ fallback: '404.html' }),
+		paths: {
+			// Su GitHub Pages il sito vive in una sottocartella (/nome-del-repo):
+			// il flusso di pubblicazione la passa in BASE_PATH. Con un dominio proprio resta vuota.
+			base: process.env.BASE_PATH ?? '',
+		},
 		alias: {
 			$lib: './src/lib',
 			$components: './src/components',

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$app/paths';
 	import { onMount } from 'svelte';
 	import Divisore from '$lib/componenti/Divisore.svelte';
 	import { matrimonio } from '$lib/matrimonio';
@@ -75,7 +76,7 @@
 			{/if}
 
 			<div class="mt-8 text-center">
-				<a href="/informazioni" class="text-oro underline underline-offset-4 hover:text-oro-chiaro">
+				<a href="{base}/informazioni" class="text-oro underline underline-offset-4 hover:text-oro-chiaro">
 					← Torna alle informazioni
 				</a>
 			</div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$app/paths';
 	import { onMount } from 'svelte';
 	import gsap from 'gsap';
 	import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -234,7 +235,7 @@
 
 		<div class="invito-finale mt-20 text-center">
 			<p class="mb-6 text-2xl text-oro-chiaro">E ora... il prossimo capitolo insieme!</p>
-			<a href="/informazioni" class="bottone-oro">Scopri i Dettagli del Matrimonio →</a>
+			<a href="{base}/informazioni" class="bottone-oro">Scopri i Dettagli del Matrimonio →</a>
 		</div>
 	</div>
 </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$app/paths';
 	import { onMount } from 'svelte';
 	import dayjs from 'dayjs';
 	import Rametto from '$lib/componenti/Rametto.svelte';
@@ -91,9 +92,9 @@
 
 		<!-- Pulsanti -->
 		<div class="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
-			<a href="/la-nostra-storia" class="bottone-filo">La Nostra Storia</a>
-			<a href="/informazioni" class="bottone-filo">Informazioni</a>
-			<a href="/conferma" class="bottone-oro">Conferma Presenza</a>
+			<a href="{base}/la-nostra-storia" class="bottone-filo">La Nostra Storia</a>
+			<a href="{base}/informazioni" class="bottone-filo">Informazioni</a>
+			<a href="{base}/conferma" class="bottone-oro">Conferma Presenza</a>
 		</div>
 
 		<p class="mt-10 text-sm italic text-avorio/70">Gradito cenno di adesione</p>
@@ -124,7 +125,7 @@
 			</div>
 		</div>
 
-		<a href="/informazioni" class="mt-10 inline-block text-oro underline underline-offset-4 hover:text-oro-chiaro">
+		<a href="{base}/informazioni" class="mt-10 inline-block text-oro underline underline-offset-4 hover:text-oro-chiaro">
 			Scopri di più →
 		</a>
 	</div>

@@ -1,8 +1,13 @@
+import { base } from '$app/paths';
+
 // Tutti i dati del matrimonio in un unico posto: le pagine leggono da qui.
 
 export const matrimonio = {
 	nomi: 'Fabrizia & Rosaria',
 	iniziali: 'F & R',
+
+	// Indirizzo definitivo del sito
+	sito: 'https://fabriziaerosaria.it',
 
 	// Data e ora della cerimonia (ora italiana)
 	data: '2026-12-30T11:00:00+01:00',
@@ -44,7 +49,8 @@ export function linkMappa(indirizzo: string): string {
  * - altrimenti è l'identificativo pubblico di Cloudinary, servito già ottimizzato
  */
 export function foto(sorgente: string, larghezza = 900): string {
-	if (sorgente.startsWith('/') || sorgente.startsWith('http')) return sorgente;
+	if (sorgente.startsWith('http')) return sorgente;
+	if (sorgente.startsWith('/')) return base + sorgente;
 	if (!matrimonio.cloudinaryNome) return '';
 	return `https://res.cloudinary.com/${matrimonio.cloudinaryNome}/image/upload/f_auto,q_auto,w_${larghezza}/${sorgente}`;
 }

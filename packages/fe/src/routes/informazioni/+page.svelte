@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$app/paths';
 	import Divisore from '$lib/componenti/Divisore.svelte';
 	import { linkMappa, matrimonio } from '$lib/matrimonio';
 
@@ -73,7 +74,7 @@
 				<p class="mb-8 text-avorio/85">
 					Ti chiediamo di confermare entro il <strong class="text-oro-chiaro">{matrimonio.scadenzaConferma}</strong>
 				</p>
-				<a href="/conferma" class="bottone-oro">Conferma Presenza</a>
+				<a href="{base}/conferma" class="bottone-oro">Conferma Presenza</a>
 			</section>
 		</div>
 	</div>

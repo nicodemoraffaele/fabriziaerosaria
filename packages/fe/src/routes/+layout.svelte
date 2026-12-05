@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { setLocale } from '$lib/i18n/i18n-svelte';
 	import { page } from '$app/stores';
+	import { base } from '$app/paths';
 	import type { Snippet } from 'svelte';
 	import '../app.postcss';
 	import type { LayoutData } from './$types';
@@ -24,7 +25,8 @@
 	];
 
 	function attiva(href: string): boolean {
-		return $page.url.pathname === href;
+		const senzaBarra = (percorso: string) => percorso.replace(/\/+$/, '');
+		return senzaBarra($page.url.pathname) === senzaBarra(base + href);
 	}
 
 	// Scorrimento morbido della pagina
@@ -60,7 +62,7 @@
 		content="{matrimonio.nomi} si sposano il {matrimonio.dataTesto} a {matrimonio.luogoTesto}."
 	/>
 	<meta property="og:title" content="{matrimonio.nomi} — {matrimonio.dataTesto}" />
-	<meta property="og:image" content="/invito.jpg" />
+	<meta property="og:image" content="{matrimonio.sito}/invito.jpg" />
 </svelte:head>
 
 <Scintille />
@@ -70,7 +72,7 @@
 	<div class="container mx-auto px-4">
 		<div class="flex h-16 items-center justify-between">
 			<!-- Iniziali -->
-			<a href="/" class="font-nomi text-4xl text-oro transition-colors hover:text-oro-chiaro">
+			<a href="{base}/" class="font-nomi text-4xl text-oro transition-colors hover:text-oro-chiaro">
 				{matrimonio.iniziali}
 			</a>
 
@@ -78,7 +80,7 @@
 			<div class="hidden items-center space-x-8 md:flex">
 				{#each voci as voce}
 					<a
-						href={voce.href}
+						href="{base}{voce.href}"
 						aria-current={attiva(voce.href) ? 'page' : undefined}
 						class="text-sm uppercase tracking-widest transition-colors {attiva(voce.href)
 							? 'text-oro'
@@ -123,7 +125,7 @@
 			<div class="container mx-auto space-y-4 px-4 py-5">
 				{#each voci as voce}
 					<a
-						href={voce.href}
+						href="{base}{voce.href}"
 						aria-current={attiva(voce.href) ? 'page' : undefined}
 						class="block text-base uppercase tracking-widest transition-colors {attiva(voce.href)
 							? 'text-oro'
