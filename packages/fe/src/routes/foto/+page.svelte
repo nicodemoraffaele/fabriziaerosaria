@@ -356,6 +356,11 @@
 						/>
 					</label>
 
+					<p class="mt-4 text-center text-sm italic text-avorio/70">
+						Le foto e i video caricati compaiono nella galleria dopo qualche minuto: non serve caricarli di
+						nuovo.
+					</p>
+
 					{#if caricamenti.length > 0}
 						<p class="mt-8 text-center text-avorio/85" aria-live="polite">
 							{#if inCorso}
@@ -429,7 +434,10 @@
 		<!-- Galleria -->
 		{#if galleriaDisponibile || galleria.length > 0}
 			<section class="mx-auto mt-16 max-w-5xl">
-				<h2 class="titolo-sezione mb-8 text-center">La Galleria</h2>
+				<h2 class="titolo-sezione mb-3 text-center">La Galleria</h2>
+				<p class="mb-8 text-center text-sm italic text-avorio/70">
+					Le nuove foto possono impiegare qualche minuto a comparire qui.
+				</p>
 
 				{#if galleria.length === 0}
 					<p class="text-center text-avorio/70">Ancora nessuna foto: la prima potrebbe essere la vostra!</p>
