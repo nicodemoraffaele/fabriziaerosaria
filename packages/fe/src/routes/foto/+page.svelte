@@ -71,7 +71,10 @@
 
 	async function leggiElenco(tipo: 'image' | 'video'): Promise<Elemento[] | null> {
 		try {
-			const risposta = await fetch(`${radice}/${tipo}/list/invitati.json`);
+			// Il numero di versione cambia ogni 20 secondi: senza, Cloudinary può restituire
+			// per ore un elenco vecchio (o un errore vecchio) rimasto in memoria
+			const versione = Math.floor(Date.now() / 20000) * 20;
+			const risposta = await fetch(`${radice}/${tipo}/list/v${versione}/invitati.json`);
 			// 404 = elenco leggibile ma ancora nessun file di questo tipo
 			if (risposta.status === 404) return [];
 			if (!risposta.ok) return null;
