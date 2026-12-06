@@ -36,7 +36,6 @@ Definito in `packages/tailwind-config/tailwind.config.cjs` e `packages/fe/src/ap
 | Indirizzo           | File                                   | Contenuto                               |
 | ------------------- | -------------------------------------- | --------------------------------------- |
 | `/`                 | `routes/+page.svelte`                  | nomi, data, conto alla rovescia, luoghi |
-| `/la-nostra-storia` | `routes/la-nostra-storia/+page.svelte` | tappe della storia, animate con GSAP    |
 | `/informazioni`     | `routes/informazioni/+page.svelte`     | quando, dove (con mappe)                |
 | `/conferma`         | `routes/conferma/+page.svelte`         | modulo Tally di conferma presenza       |
 
@@ -47,8 +46,7 @@ SvelteKit 2 + Svelte 5, Tailwind CSS 3, GSAP (ScrollTrigger), Lenis, dayjs, Tall
 ## Da fare
 
 - [ ] Tally: inserire l'identificativo del modulo in `tallyModuloId` (`matrimonio.ts`)
-- [ ] Cloudinary: inserire il nome dell'account in `cloudinaryNome` (`matrimonio.ts`); nelle tappe basta poi indicare l'identificativo pubblico della foto nel campo `immagine`
-- [ ] Scrivere date e racconti veri nelle tappe di `la-nostra-storia`
+- [ ] Cloudinary: inserire il nome dell'account in `cloudinaryNome` (`matrimonio.ts`)
 - [ ] Scegliere il dominio e pubblicare
 
 ## Avvio

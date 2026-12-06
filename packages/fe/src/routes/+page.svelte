@@ -92,7 +92,6 @@
 
 		<!-- Pulsanti -->
 		<div class="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
-			<a href="{base}/la-nostra-storia" class="bottone-filo">La Nostra Storia</a>
 			<a href="{base}/informazioni" class="bottone-filo">Informazioni</a>
 			<a href="{base}/conferma" class="bottone-oro">Conferma Presenza</a>
 		</div>

@@ -1,5 +1,3 @@
-import { base } from '$app/paths';
-
 // Tutti i dati del matrimonio in un unico posto: le pagine leggono da qui.
 
 export const matrimonio = {
@@ -55,16 +53,4 @@ export const matrimonio = {
 
 export function linkMappa(indirizzo: string): string {
 	return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(indirizzo)}`;
-}
-
-/**
- * Restituisce l'indirizzo di una foto.
- * - percorso locale ("/immagini/foto.webp") o indirizzo completo: usato così com'è
- * - altrimenti è l'identificativo pubblico di Cloudinary, servito già ottimizzato
- */
-export function foto(sorgente: string, larghezza = 900): string {
-	if (sorgente.startsWith('http')) return sorgente;
-	if (sorgente.startsWith('/')) return base + sorgente;
-	if (!matrimonio.cloudinaryNome) return '';
-	return `https://res.cloudinary.com/${matrimonio.cloudinaryNome}/image/upload/f_auto,q_auto,w_${larghezza}/${sorgente}`;
 }
