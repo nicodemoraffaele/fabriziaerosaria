@@ -31,10 +31,9 @@ export const matrimonio = {
 	},
 
 	// Regalo: se l'IBAN è vuoto, la sezione "Regalo" non viene mostrata.
-	// DA SOSTITUIRE: questi sono dati di esempio (IBAN volutamente non valido)
 	regalo: {
-		intestatario: 'Fabrizia e Rosaria (esempio)',
-		iban: 'IT00X0000000000000000000000',
+		intestatario: 'Fabrizia Caputo',
+		iban: 'IT65M0347501605CC0012452732',
 	},
 
 	// Tally: l'identificativo del modulo è l'ultima parte del link (tally.so/r/XXXXXX → 'XXXXXX')
