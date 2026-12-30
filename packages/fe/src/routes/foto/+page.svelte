@@ -415,6 +415,7 @@
 						</svg>
 						<span class="text-lg text-oro-chiaro">Scegli foto e video</span>
 						<span class="mt-1 text-sm text-avorio/70">Puoi selezionarne più di uno alla volta</span>
+						<span class="mt-1 text-sm text-avorio/70">Video fino a 100 MB circa (2–3 minuti)</span>
 						<input
 							bind:this={campoFile}
 							type="file"
