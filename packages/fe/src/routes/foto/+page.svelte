@@ -136,13 +136,35 @@
 		};
 	}
 
-	// Su telefono si passa da una foto all'altra scorrendo con il dito
+	// Su telefono si passa da una foto all'altra scorrendo con il dito.
+	// Non vale mentre si ingrandisce con due dita o ci si sposta dentro una foto ingrandita:
+	// in quei casi il dito serve a guardare la foto, non a cambiarla.
 	function scorrimento(nodo: HTMLElement) {
-		let inizio = 0;
-		const tocco = (evento: TouchEvent) => (inizio = evento.touches[0].clientX);
+		let inizioX = 0;
+		let inizioY = 0;
+		let piuDita = false;
+
+		const ingrandita = () => (window.visualViewport?.scale ?? 1) > 1.05;
+
+		const tocco = (evento: TouchEvent) => {
+			if (evento.touches.length > 1) {
+				piuDita = true;
+				return;
+			}
+			piuDita = false;
+			inizioX = evento.touches[0].clientX;
+			inizioY = evento.touches[0].clientY;
+		};
 		const rilascio = (evento: TouchEvent) => {
-			const spostamento = evento.changedTouches[0].clientX - inizio;
-			if (Math.abs(spostamento) > 60) sposta(spostamento > 0 ? -1 : 1);
+			// Si decide solo quando tutte le dita sono state sollevate
+			if (evento.touches.length > 0) return;
+			if (piuDita || ingrandita()) return;
+
+			const orizzontale = evento.changedTouches[0].clientX - inizioX;
+			const verticale = evento.changedTouches[0].clientY - inizioY;
+			if (Math.abs(orizzontale) > 60 && Math.abs(orizzontale) > Math.abs(verticale) * 1.5) {
+				sposta(orizzontale > 0 ? -1 : 1);
+			}
 		};
 		nodo.addEventListener('touchstart', tocco, { passive: true });
 		nodo.addEventListener('touchend', rilascio, { passive: true });
