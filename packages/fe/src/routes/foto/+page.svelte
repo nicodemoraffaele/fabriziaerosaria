@@ -199,12 +199,53 @@
 		inCorso = false;
 	}
 
-	function invia(caricamento: Caricamento): Promise<void> {
-		return new Promise((fine) => {
-			caricamento.stato = 'invio';
+	// Le foto dei telefoni di oggi superano spesso i 10 MB, il massimo che Cloudinary accetta.
+	// Prima di inviarle le rimpiccioliamo nel browser: restano ottime da guardare e si caricano prima.
+	const LATO_MASSIMO = 3840;
+	const PESO_DA_RIDURRE = 4 * 1024 * 1024;
 
+	async function preparaFoto(file: File): Promise<File> {
+		// Le GIF animate perderebbero l'animazione: restano come sono
+		if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
+		if (file.size <= PESO_DA_RIDURRE) return file;
+
+		try {
+			const immagine = await createImageBitmap(file);
+			const scala = Math.min(1, LATO_MASSIMO / Math.max(immagine.width, immagine.height));
+			const larghezza = Math.round(immagine.width * scala);
+			const altezza = Math.round(immagine.height * scala);
+
+			const tela = document.createElement('canvas');
+			tela.width = larghezza;
+			tela.height = altezza;
+			const contesto = tela.getContext('2d');
+			if (!contesto) return file;
+			contesto.fillStyle = '#ffffff'; // le parti trasparenti diventano bianche, non nere
+			contesto.fillRect(0, 0, larghezza, altezza);
+			contesto.drawImage(immagine, 0, 0, larghezza, altezza);
+			immagine.close();
+
+			const ridotta = await new Promise<Blob | null>((risolvi) =>
+				tela.toBlob(risolvi, 'image/jpeg', 0.88)
+			);
+			if (!ridotta || ridotta.size >= file.size) return file;
+
+			const nome = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+			return new File([ridotta], nome, { type: 'image/jpeg', lastModified: file.lastModified });
+		} catch {
+			// Formato che il browser non sa leggere: proviamo a inviare l'originale
+			return file;
+		}
+	}
+
+	async function invia(caricamento: Caricamento): Promise<void> {
+		caricamento.stato = 'invio';
+		caricamento.avanzamento = 0;
+		const file = await preparaFoto(caricamento.file);
+
+		return new Promise((fine) => {
 			const dati = new FormData();
-			dati.append('file', caricamento.file);
+			dati.append('file', file);
 			dati.append('upload_preset', matrimonio.cloudinaryPreset);
 			dati.append('folder', matrimonio.cloudinaryCartella);
 			dati.append('tags', 'invitati');
@@ -256,9 +297,7 @@
 					}
 				} else {
 					caricamento.stato = 'errore';
-					caricamento.errore = /too large|file size/i.test(risposta.error?.message ?? '')
-						? 'Il file è troppo grande.'
-						: 'Caricamento non riuscito.';
+					caricamento.errore = messaggioErrore(risposta.error?.message ?? '', file);
 				}
 				fine();
 			};
@@ -271,6 +310,14 @@
 
 			richiesta.send(dati);
 		});
+	}
+
+	// Cloudinary risponde ad esempio "File size too large. Got 12345678. Maximum is 10485760."
+	function messaggioErrore(messaggio: string, file: File): string {
+		if (!/too large|file size/i.test(messaggio)) return 'Caricamento non riuscito.';
+		const massimo = Number(/maximum is (\d+)/i.exec(messaggio)?.[1]);
+		const tipo = file.type.startsWith('video/') ? 'Il video è troppo grande' : 'Il file è troppo grande';
+		return massimo ? `${tipo} (massimo ${Math.round(massimo / 1024 / 1024)} MB).` : `${tipo}.`;
 	}
 
 	function riprova(caricamento: Caricamento) {
